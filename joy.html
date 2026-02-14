@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Someone Special 💖</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    background:linear-gradient(-45deg,#ff4d6d,#ff758f,#ff8fa3,#ffc2d1);
+    background-size:400% 400%;
+    animation:gradient 12s ease infinite;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.screen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    transition:all 1s ease;
+}
+
+.hidden{
+    opacity:0;
+    pointer-events:none;
+    transform:scale(0.9);
+}
+
+/* Splash */
+.splash h1{
+    font-size:3rem;
+    color:white;
+    text-shadow:0 0 25px white;
+    animation:fadeIn 2s ease forwards;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+/* Card */
+.card{
+    background:rgba(255,255,255,0.2);
+    backdrop-filter:blur(15px);
+    padding:40px;
+    border-radius:25px;
+    text-align:center;
+    color:white;
+    box-shadow:0 8px 40px rgba(0,0,0,0.4);
+    min-width:340px;
+    position:relative;
+}
+
+.card h2{
+    margin-bottom:30px;
+    transition:all 0.4s ease;
+}
+
+/* Buttons */
+.btn{
+    padding:12px 28px;
+    border:none;
+    border-radius:40px;
+    margin:10px;
+    font-size:16px;
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+.yes{
+    background:#ff2e63;
+    color:white;
+}
+
+.yes:hover{
+    box-shadow:0 0 20px #ff2e63;
+}
+
+.no{
+    background:white;
+    color:#ff2e63;
+    position:fixed;
+    z-index:1000;
+    transition:all 0.2s ease;
+}
+
+/* Shake animation */
+@keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    50%{transform:translateX(5px)}
+    75%{transform:translateX(-5px)}
+    100%{transform:translateX(0)}
+}
+
+.shake{
+    animation:shake 0.2s linear;
+}
+
+/* Floating hearts background */
+.heart-bg{
+    position:absolute;
+    color:white;
+    font-size:18px;
+    animation:float 6s linear infinite;
+    opacity:0.7;
+}
+
+@keyframes float{
+    0%{transform:translateY(100vh);opacity:0}
+    50%{opacity:1}
+    100%{transform:translateY(-10vh);opacity:0}
+}
+
+/* Final */
+.final h1{
+    font-size:3rem;
+    color:white;
+    text-align:center;
+    text-shadow:0 0 30px white;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1)}
+    50%{transform:scale(1.08)}
+    100%{transform:scale(1)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen splash" id="splash">
+    <h1>For Someone Special 💖</h1>
+</div>
+
+<div class="screen hidden" id="game">
+    <div class="card">
+        <h2 id="question">Pradeep is always right?</h2>
+        <button class="btn yes" id="yesBtn">Yes</button>
+    </div>
+</div>
+
+<button class="btn no" id="noBtn">No 😜</button>
+
+<div class="screen hidden final" id="final">
+    <h1>I Love You Joycema ❤️</h1>
+</div>
+
+<script>
+const questions=[
+"Pradeep is always right?",
+"Pradeep is so handsome?",
+"Whatever Pradeep says you will listen?",
+"Will you go out with Pradeep forever?"
+];
+
+let index=0;
+let yesSize=1;
+
+const splash=document.getElementById("splash");
+const game=document.getElementById("game");
+const finalScreen=document.getElementById("final");
+const questionText=document.getElementById("question");
+const noBtn=document.getElementById("noBtn");
+noBtn.style.display = "none";   // hide initially
+const yesBtn=document.getElementById("yesBtn");
+
+/* Splash */
+setTimeout(()=>{
+    splash.classList.add("hidden");
+    game.classList.remove("hidden");
+
+    noBtn.style.display = "block";   // show only now
+    placeNo();
+
+    startBackgroundHearts();
+},3000);
+
+/* Yes Click */
+yesBtn.addEventListener("click",()=>{
+    index++;
+    yesSize+=0.2;
+    yesBtn.style.transform=`scale(${yesSize})`;
+
+    if(index<questions.length){
+        questionText.innerText=questions[index];
+        placeNo();
+    }else{
+        game.classList.add("hidden");
+        noBtn.style.display="none";
+        finalScreen.classList.remove("hidden");
+        heartExplosion();
+    }
+});
+
+/* Place NO randomly */
+function placeNo(){
+    const padding=20;
+    const maxX=window.innerWidth-noBtn.offsetWidth-padding;
+    const maxY=window.innerHeight-noBtn.offsetHeight-padding;
+
+    const x=Math.random()*maxX;
+    const y=Math.random()*maxY;
+
+    noBtn.style.left=x+"px";
+    noBtn.style.top=y+"px";
+}
+
+/* Escape Logic */
+document.addEventListener("mousemove",(e)=>{
+    const rect=noBtn.getBoundingClientRect();
+    const distance=Math.hypot(
+        e.clientX-(rect.left+rect.width/2),
+        e.clientY-(rect.top+rect.height/2)
+    );
+
+    if(distance<120){
+        noBtn.classList.add("shake");
+        setTimeout(()=>noBtn.classList.remove("shake"),200);
+        placeNo();
+        sparkle(e.clientX,e.clientY);
+    }
+});
+
+/* Sparkle Trail */
+function sparkle(x,y){
+    const spark=document.createElement("div");
+    spark.innerHTML="✨";
+    spark.style.position="fixed";
+    spark.style.left=x+"px";
+    spark.style.top=y+"px";
+    spark.style.pointerEvents="none";
+    document.body.appendChild(spark);
+    setTimeout(()=>spark.remove(),500);
+}
+
+/* Floating background hearts */
+function startBackgroundHearts(){
+    setInterval(()=>{
+        const heart=document.createElement("div");
+        heart.classList.add("heart-bg");
+        heart.innerHTML="❤️";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.fontSize=(15+Math.random()*20)+"px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+    },400);
+}
+
+/* Final Explosion */
+function heartExplosion(){
+    for(let i=0;i<80;i++){
+        setTimeout(()=>{
+            const heart=document.createElement("div");
+            heart.innerHTML="💖";
+            heart.style.position="fixed";
+            heart.style.left=Math.random()*100+"vw";
+            heart.style.top=Math.random()*100+"vh";
+            heart.style.fontSize="24px";
+            document.body.appendChild(heart);
+            setTimeout(()=>heart.remove(),2000);
+        },i*50);
+    }
+}
+</script>
+
+</body>
+</html>
